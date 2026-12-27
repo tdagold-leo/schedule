@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>公司班表</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;background:linear-gradient(165deg,#050f1e,#0a2138 55%,#0e3355);color:#eaf2fb;min-height:100dvh;padding:12px;max-width:980px;margin:0 auto}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+h1{font-size:20px;font-weight:800;letter-spacing:1px}
+.badge{font-size:11px;color:#f5d9a8;background:rgba(245,158,11,.14);border:1px solid rgba(245,158,11,.35);border-radius:999px;padding:3px 10px;white-space:nowrap}
+.tabs{display:flex;gap:6px;margin-bottom:10px;font-size:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:4px}
+.tabs button{flex:1;text-align:center;padding:7px;border-radius:9px;color:#a9c4de;background:none;border:0;font:inherit;cursor:pointer}
+.tabs button.on-today{background:linear-gradient(135deg,#3a93d8,#1f6fb4);font-weight:800;color:#fff;box-shadow:0 4px 12px rgba(31,111,180,.45)}
+.tabs button.on-dc{background:linear-gradient(135deg,#f59e0b,#d97706);font-weight:800;color:#fff;box-shadow:0 4px 12px rgba(217,119,6,.4)}
+.tabs button.on-ps{background:linear-gradient(135deg,#3a93d8,#1f6fb4);font-weight:800;color:#fff;box-shadow:0 4px 12px rgba(31,111,180,.45)}
+/* 今日值班 */
+.today{background:linear-gradient(160deg,#06182c,#0b2a4a 45%,#14507f);border-radius:14px;padding:12px}
+.today-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.today-head .d{font-size:18px;font-weight:800}
+.count{font-size:12px;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:3px 10px;white-space:nowrap}
+.group{border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:10px;margin-bottom:8px;background:linear-gradient(150deg,rgba(255,255,255,.12),rgba(255,255,255,.04))}
+.group:last-of-type{margin-bottom:0}
+.group-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.tag{border-radius:7px;padding:3px 12px;font-weight:800;color:#fff}
+.tag.dc{background:linear-gradient(135deg,#f59e0b,#d97706)}
+.tag.ps{background:linear-gradient(135deg,#3a93d8,#1f6fb4)}
+.group-head .n{font-size:12px;color:#cfe2f3}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.card{background:linear-gradient(160deg,#ffffff,#dcebf8);color:#102a44;border-radius:10px;padding:8px 10px;box-shadow:0 4px 10px rgba(0,0,0,.18);font-size:14px}
+.card.dc{border-left:5px solid #f59e0b;background:linear-gradient(160deg,#ffffff,#fdf0dc)}
+.card.ps{border-left:5px solid #2f7fc4}
+.card .code{font-weight:800;font-size:17px}
+.card.dc .code{color:#b45309}
+.card.ps .code{color:#1f4e79}
+.card .time{display:block;font-size:12px;color:#5a718c;margin-top:2px}
+.none{font-size:13px;color:#a9c4de}
+.known{margin-top:8px;font-size:11px;color:#a9c4de;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 班表頁 */
+.today-line{font-size:14px;margin-bottom:8px;color:#cfe2f3}
+.today-line b{color:#fff}
+.off{color:#f87171;font-weight:700}
+.nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:14px;gap:6px}
+.nav .range{font-weight:800}
+.nav button{background:none;border:0;font:inherit;color:#7db8e8;cursor:pointer;padding:5px 4px}
+.nav button.home{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:9px;padding:5px 12px;font-weight:700}
+.table-wrap{display:flex;border-radius:14px;overflow:hidden;box-shadow:0 12px 28px rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.14);background:#f4f8fc}
+.names{flex:0 0 52px;z-index:2;box-shadow:6px 0 10px -4px rgba(0,0,0,.35)}
+.names div{display:flex;align-items:center;justify-content:center;font-weight:800;background:linear-gradient(180deg,#16406b,#0f2f52);color:#fff;border-right:2px solid #0a2138}
+.names div.corner-dc{background:linear-gradient(180deg,#b45309,#92400e);border-right-color:#92400e}
+.names div.corner-ps{background:linear-gradient(180deg,#0f2f52,#081c33);border-right-color:#081c33}
+.scroll{overflow-x:auto;scroll-snap-type:x mandatory;flex:1;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+table{border-collapse:collapse;text-align:center;background:#f4f8fc;color:#102a44;font-size:15px}
+th,td{scroll-snap-align:start;border-top:1px solid #dbe5ef;padding:0 2px}
+thead th{border-top:0;color:#fff;font-weight:800}
+thead th small{display:block;font-size:12px;font-weight:400}
+.dc-head th{background:linear-gradient(180deg,#f59e0b,#d97706)}
+.dc-head th small{color:#ffe9c4}
+.ps-head th{background:linear-gradient(180deg,#3a93d8,#1f6fb4)}
+.ps-head th small{color:#d6e9fa}
+td.weekend{background:#fdf3d0}
+td.today-col{background:#dbeafe;outline:3px solid #2563eb;outline-offset:-3px}
+th.today-col{outline:3px solid #2563eb;outline-offset:-3px}
+td .red{color:#b91c1c}
+.legend{display:flex;gap:8px;margin-top:10px;font-size:13px;flex-wrap:wrap;align-items:center}
+.legend .chip{border-radius:9px;padding:6px 12px;font-weight:700;color:#fff}
+.chip.dc{background:linear-gradient(135deg,#f59e0b,#d97706)}
+.chip.ps{background:linear-gradient(135deg,#3a93d8,#1f6fb4)}
+.legend .red-note{color:#f87171}
+.alias{margin-top:8px;font-size:12px;color:#a9c4de}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header><h1>公司班表</h1><span class="badge">唯讀・更新 12/26</span></header>
+<nav class="tabs">
+  <button id="tab-today" class="on-today" onclick="show('today')">今日值班</button>
+  <button id="tab-dc" onclick="show('dc')">DC team</button>
+  <button id="tab-ps" onclick="show('ps')">PS team</button>
+</nav>
+<main id="view-today"></main>
+<main id="view-team" class="hidden"></main>
+<script>
+// 資料來源：Muse Space 公司班表 getschedule（284筆），最後更新 2026-12-26
+const TEAMS={
+ dc:{label:"DC team",cls:"dc",start:"2026-11-15",members:[
+  {name:"Vincent",short:"Vi",codes:"HC HC HC Z D1 HC Z Z HC F HC F EF Z Z E% E% HC HC Z HA Z HC HC HC % D1 Z Z Z E% HC HC HC EF Z HC E% 國 HC EF Z Z HC HC EF H1 國 Z Z"},
+  {name:"Bill",short:"Bi",codes:"Z D1 D1 D1 Z D1 Z Z D1 D1 DM D1 D1 Z Z D1 D1 D1 D1 D1 Z Z D1 D1 D1 D1 D1 Z Z D1 D1 % D1 D1 Z Z D1 D1 D1 D1 國 Z Z D1 D1 D1 % 國 Z Z"},
+  {name:"Hiter",short:"Hi",codes:"Z S S Z S S HC HC S Z EF Z HC HC HC Z Z HC F DF HC HC Z F Z HC HC HC HC Z Z D1 F HC HC HC Z Z % 國 HC HC HC Z Z HC F HC HC HC"},
+  {name:"William",short:"Wi",codes:"HA HC Z HC HC Z HA HA Z HC EF HC Z HA HA HC HC Z F HC Z HA HC EF F Z Z HA HA HC HC F Z Z HA HA Z HC HC Z HA HA HA 國 Z EF H2 Z HA HA"}]},
+ ps:{label:"PS team",cls:"ps",start:"2026-12-14",members:[
+  {name:"Leo",short:"Leo",codes:"D2 D2 D2 D2 D2 Z Z D2 D2 Z Z H H H 國 D2 D2 $ 國 Z Z D2 D2 D2 D2 D2 Z Z"},
+  {name:"Boris",short:"Boris",codes:"% % D1 D1 D1 Z Z D1 D1 D1 D1 國 Z Z D1 D1 D1 D1 國 Z Z D1 D1 D1 Z Z H H"},
+  {name:"Neil",short:"Neil",codes:"D1 D1 % Z Z H H % % D2 D2 國 Z Z D2 Z Z D2 H H H 國 Z Z D1 D1 Z Z"}]}
+};
+const TIMES={dc:{HA:"23:00–09:00",HC:"13:00–23:00"},ps:{D1:"00:00–09:00",D2:"16:00–00:00",H:"08:00–18:00"}};
+const OFF=new Set(["Z","%","$","國"]);
+const HOLIDAYS={"2026-12-25":"行憲日","2027-01-01":"元旦"};
+const WD=["週日","週一","週二","週三","週四","週五","週六"];
+function parseDate(s){const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)}
+function fmt(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function addDays(d,n){const x=new Date(d);x.setDate(x.getDate()+n);return x}
+function codeOn(team,member,date){
+  const idx=Math.round((date-parseDate(team.start))/86400000);
+  const arr=member.codes.split(" ");
+  return (idx>=0&&idx<arr.length)?arr[idx]:null;
+}
+const now=new Date();const today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+
+function renderToday(){
+  let total=0,html="";
+  for(const key of["dc","ps"]){
+    const t=TEAMS[key];
+    const on=t.members.map(m=>({m,code:codeOn(t,m,today)})).filter(x=>x.code&&!OFF.has(x.code));
+    total+=on.length;
+    html+='<section class="group"><div class="group-head"><span class="tag '+t.cls+'">'+t.label+'</span><span class="n">值班 '+on.length+' 人</span></div>';
+    if(on.length){
+      html+='<div class="cards">'+on.map(x=>'<div class="card '+t.cls+'"><b>'+x.m.name+'</b> <span class="code">'+x.code+'</span>'+(TIMES[key][x.code]?'<span class="time">'+TIMES[key][x.code]+'</span>':'')+'</div>').join("")+"</div>";
+    }else html+='<div class="none">今天無值班資料</div>';
+    html+="</section>";
+  }
+  document.getElementById("view-today").innerHTML=
+    '<div class="today"><div class="today-head"><span class="d">今天 '+(today.getMonth()+1)+"/"+today.getDate()+" "+WD[today.getDay()]+'</span><span class="count">值班共 '+total+' 人</span></div>'
+    +html+'<div class="known">D1 00–09・D2 16–00・H 08–18・HA 23–09・HC 13–23</div></div>';
+}
+
+let curTeam="dc",windowStart=null;
+function mondayOf(d){const x=new Date(d);const off=(x.getDay()+6)%7;return addDays(x,-off)}
+function renderTeam(key){
+  curTeam=key;const t=TEAMS[key];
+  if(!windowStart)windowStart=addDays(mondayOf(today),-7);
+  const days=[...Array(14)].map((_,i)=>addDays(windowStart,i));
+  const line=t.members.map(m=>{const c=codeOn(t,m,today);return m.short+" "+(c?(OFF.has(c)?'<span class="off">'+c+"</span>":"<b>"+c+"</b>"):"—")}).join("　");
+  const rowH=46,headH=52;
+  let html='<div class="today-line">今天 <b>'+(today.getMonth()+1)+"/"+today.getDate()+" "+WD[today.getDay()]+"</b>　"+line+"</div>";
+  html+='<div class="nav"><span class="range">'+(days[0].getMonth()+1)+"/"+days[0].getDate()+"–"+(days[13].getMonth()+1)+"/"+days[13].getDate()+'</span>'
+    +'<button onclick="move(-14)">‹ 上兩週</button><button class="home" onclick="goToday()">回到今天</button><button onclick="move(14)">下兩週 ›</button></div>';
+  html+='<div class="table-wrap"><div class="names"><div class="corner-'+t.cls+'" style="height:'+headH+'px">'+key.toUpperCase()+"</div>"
+    +t.members.map(m=>'<div style="height:'+rowH+'px">'+m.short+"</div>").join("")+'</div><div class="scroll" id="scroll"><table id="tbl"><thead><tr class="'+t.cls+'-head">'
+    +days.map(d=>'<th style="height:'+headH+'px" class="'+(fmt(d)===fmt(today)?"today-col":"")+'">'+(d.getMonth()+1)+"/"+d.getDate()+"<small>"+(HOLIDAYS[fmt(d)]||WD[d.getDay()])+"</small></th>").join("")
+    +"</tr></thead><tbody>"
+    +t.members.map(m=>"<tr>"+days.map(d=>{const c=codeOn(t,m,d);const wk=d.getDay()===0||d.getDay()===6;
+        return '<td style="height:'+rowH+'px" class="'+(fmt(d)===fmt(today)?"today-col":wk?"weekend":"")+'">'+(c?(OFF.has(c)?'<span class="red">'+c+"</span>":c):"")+"</td>"}).join("")+"</tr>").join("")
+    +"</tbody></table></div></div>";
+  const chips=Object.entries(TIMES[key]).map(([c,tm])=>'<span class="chip '+t.cls+'">'+c+" "+tm+"</span>").join("");
+  html+='<div class="legend">'+chips+'<span class="red-note">紅字＝休假（Z / % / $ / 國）</span></div>';
+  if(key==="dc")html+='<div class="alias">Vi Vincent・Bi Bill・Hi Hiter・Wi William；其他代號照原樣顯示。</div>';
+  document.getElementById("view-team").innerHTML=html;
+  sizeCols();centerToday(false);
+}
+function sizeCols(){
+  const sc=document.getElementById("scroll"),tbl=document.getElementById("tbl");
+  if(!sc||!tbl)return;
+  const visible=window.innerWidth>=760?14:6;
+  const w=Math.floor(sc.clientWidth/visible);
+  tbl.style.width=(w*14)+"px";
+  tbl.querySelectorAll("th,td").forEach(c=>c.style.width=w+"px");
+}
+function centerToday(smooth){
+  const sc=document.getElementById("scroll");if(!sc)return;
+  const idx=Math.round((today-windowStart)/86400000);
+  if(idx<0||idx>13)return;
+  const colW=sc.querySelector("th").offsetWidth;
+  const target=idx*colW-(sc.clientWidth-colW)/2;
+  sc.scrollTo({left:Math.round(target/colW)*colW,behavior:smooth?"smooth":"auto"});
+}
+function move(n){windowStart=addDays(windowStart,n);renderTeam(curTeam)}
+function goToday(){windowStart=addDays(mondayOf(today),-7);renderTeam(curTeam);centerToday(true)}
+function show(view){
+  for(const v of["today","dc","ps"])document.getElementById("tab-"+v).className="";
+  document.getElementById("tab-"+view).className="on-"+view;
+  document.getElementById("view-today").classList.toggle("hidden",view!=="today");
+  document.getElementById("view-team").classList.toggle("hidden",view==="today");
+  if(view!=="today"){windowStart=null;renderTeam(view)}
+}
+window.addEventListener("resize",()=>{if(!document.getElementById("view-team").classList.contains("hidden")){sizeCols();centerToday(false)}});
+renderToday();
+</script>
+</body>
+</html>
