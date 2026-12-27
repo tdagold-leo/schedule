@@ -28,13 +28,14 @@ h1{font-size:20px;font-weight:800;letter-spacing:1px}
 .tag.ps{background:linear-gradient(135deg,#3a93d8,#1f6fb4)}
 .group-head .n{font-size:12px;color:#cfe2f3}
 .cards{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.card{background:linear-gradient(160deg,#ffffff,#dcebf8);color:#102a44;border-radius:10px;padding:8px 10px;box-shadow:0 4px 10px rgba(0,0,0,.18);font-size:14px}
-.card.dc{border-left:5px solid #f59e0b;background:linear-gradient(160deg,#ffffff,#fdf0dc)}
-.card.ps{border-left:5px solid #2f7fc4}
-.card .code{font-weight:800;font-size:17px}
+.card{background:linear-gradient(160deg,#ffffff,#dcebf8);color:#102a44;border-radius:12px;padding:10px 12px;box-shadow:0 4px 10px rgba(0,0,0,.18)}
+.card.dc{border-left:6px solid #f59e0b;background:linear-gradient(180deg,#fff8ec,#fdeeda)}
+.card.ps{border-left:6px solid #2f7fc4;background:linear-gradient(180deg,#f2f8fd,#e2eef8)}
+.card .name{font-size:24px;font-weight:900;letter-spacing:.3px;line-height:1.15}
+.card .sub{margin-top:3px;font-size:13px;color:#5b7186}
+.card .code{font-weight:800;font-size:15px}
 .card.dc .code{color:#b45309}
 .card.ps .code{color:#1f4e79}
-.card .time{display:block;font-size:12px;color:#5a718c;margin-top:2px}
 .none{font-size:13px;color:#a9c4de}
 .known{margin-top:8px;font-size:11px;color:#a9c4de;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* 班表頁 */
@@ -117,7 +118,7 @@ function renderToday(){
     total+=on.length;
     html+='<section class="group"><div class="group-head"><span class="tag '+t.cls+'">'+t.label+'</span><span class="n">值班 '+on.length+' 人</span></div>';
     if(on.length){
-      html+='<div class="cards">'+on.map(x=>'<div class="card '+t.cls+'"><b>'+x.m.name+'</b> <span class="code">'+x.code+'</span>'+(TIMES[key][x.code]?'<span class="time">'+TIMES[key][x.code]+'</span>':'')+'</div>').join("")+"</div>";
+      html+='<div class="cards">'+on.map(x=>'<div class="card '+t.cls+'"><div class="name">'+x.m.name+'</div><div class="sub"><span class="code">'+x.code+'</span>'+(TIMES[key][x.code]?'　'+TIMES[key][x.code]:'')+'</div></div>').join("")+"</div>";
     }else html+='<div class="none">今天無值班資料</div>';
     html+="</section>";
   }
