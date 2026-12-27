@@ -96,7 +96,7 @@ const TEAMS={
   {name:"Boris",short:"Boris",codes:"% % D1 D1 D1 Z Z D1 D1 D1 D1 國 Z Z D1 D1 D1 D1 國 Z Z D1 D1 D1 Z Z H H"},
   {name:"Neil",short:"Neil",codes:"D1 D1 % Z Z H H % % D2 D2 國 Z Z D2 Z Z D2 H H H 國 Z Z D1 D1 Z Z"}]}
 };
-const TIMES={dc:{HA:"23:00–09:00",HC:"13:00–23:00"},ps:{D1:"00:00–09:00",D2:"16:00–00:00",H:"08:00–18:00"}};
+const TIMES={dc:{D1:"07:00–15:00",HA:"23:00–09:00",HC:"13:00–23:00"},ps:{D1:"00:00–09:00",D2:"16:00–00:00",H:"08:00–18:00"}};
 const OFF=new Set(["Z","%","$","國"]);
 const HOLIDAYS={"2026-12-25":"行憲日","2027-01-01":"元旦"};
 const WD=["週日","週一","週二","週三","週四","週五","週六"];
@@ -124,7 +124,7 @@ function renderToday(){
   }
   document.getElementById("view-today").innerHTML=
     '<div class="today"><div class="today-head"><span class="d">今天 '+(today.getMonth()+1)+"/"+today.getDate()+" "+WD[today.getDay()]+'</span><span class="count">值班共 '+total+' 人</span></div>'
-    +html+'<div class="known">D1 00–09・D2 16–00・H 08–18・HA 23–09・HC 13–23</div></div>';
+    +html+'<div class="known">DC：D1 07–15・HA 23–09・HC 13–23　PS：D1 00–09・D2 16–00・H 08–18</div></div>';
 }
 
 let curTeam="dc",windowStart=null;
