@@ -114,7 +114,10 @@ function renderToday(){
   let total=0,html="";
   for(const key of["dc","ps"]){
     const t=TEAMS[key];
-    const on=t.members.map(m=>({m,code:codeOn(t,m,today)})).filter(x=>x.code&&!OFF.has(x.code));
+    const on=t.members.map(m=>({m,code:codeOn(t,m,today)})).filter(x=>x.code&&!OFF.has(x.code))
+      .sort((a,b)=>{const ta=TIMES[key][a.code],tb=TIMES[key][b.code];
+        if(ta&&tb)return ta<tb?-1:ta>tb?1:0;
+        return ta?-1:tb?1:0;});
     total+=on.length;
     html+='<section class="group"><div class="group-head"><span class="tag '+t.cls+'">'+t.label+'</span><span class="n">值班 '+on.length+' 人</span></div>';
     if(on.length){
